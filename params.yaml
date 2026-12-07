@@ -1,0 +1,80 @@
+# You: `dvc repro`
+#   │
+#   ▼
+# [Step 1] DVC ──► `dvc.yaml` ko padhta hai:
+#                  "Kaunsi stage `challengers.xgb_max_depth` par depend karti hai?"
+#                  `dvc.yaml` jawab deta hai: "Sirf `train_challengers` stage!"
+#   │
+#   ▼
+# [Step 2] DVC ──► `params.yaml` vs `dvc.lock` ko compare karta hai:
+#                  • Ingestion / Validation / FE ke params SAME hain  ──► SKIP!
+#                  • `train_challengers`: `dvc.lock` mein `5` tha, `params.yaml` mein `7` hai!
+#                  • DVC: "Aha! Value badal gayi — ab `train_challengers` ko chalana padega!"
+#   │
+#   ▼
+# [Step 3] DVC ──► `dvc.yaml` ka `cmd:` run karta hai:
+#                  `python src/train_challengers.py`
+#   │
+#   ▼
+# [Step 4] `train_challengers.py` (Python Script) jaagta hai:
+#                  • Yeh DVC ko nahi janta! Yeh seedha `params.yaml` kholta hai (`yaml.safe_load()`).
+#                  • Wahan se `xgb_max_depth = 7` padhta hai aur naya XGBoost model train karke
+#                    `models/challengers/xgb.joblib` disk par save kar deta hai.
+#   │
+#   ▼
+# [Step 5] DVC wapas control leta hai:
+#                  • Nayi saved file `xgb.joblib` ka naya **MD5 Hash** nikalta hai.
+#                  • `dvc.lock` ko update kar deta hai: ab `dvc.lock` mein `xgb_max_depth: 7`
+#                    aur naya MD5 hash lock ho jata hai!
+#   │
+#   ▼
+# [Step 6] Downstream Effect:
+#                  • Agli stage (`train_stacking`) ka input `xgb.joblib` badal gaya (naya MD5 hash),
+#                    isliye DVC automatically `train_stacking` aur `evaluate_champion` ko bhi rerun kar deta hai!
+
+
+# Central Configuration for Credit Risk Champion vs. Challenger Pipeline
+
+data_ingestion:
+  raw_path: "Data/raw/application_train.csv"
+  test_size: 0.30          # 70% Train, 30% Temp (15% Val + 15% Test)
+  val_ratio_of_temp: 0.50
+  random_state: 42
+
+data_validation:
+  required_columns:
+    - "SK_ID_CURR"
+    - "TARGET"
+    - "AMT_INCOME_TOTAL"
+    - "AMT_CREDIT"
+    - "AMT_ANNUITY"
+    - "DAYS_BIRTH"
+    - "DAYS_EMPLOYED"
+  max_missing_ratio: 0.75  # Home Credit building columns mein ~70% nulls hain
+
+feature_engineering:
+  numeric_imputer: "median"
+  categorical_imputer: "most_frequent"
+
+challengers:
+  random_state: 42
+  lr_max_iter: 1000
+  rf_n_estimators: 100
+  rf_max_depth: 12
+  xgb_n_estimators: 250
+  xgb_max_depth: 5
+  xgb_learning_rate: 0.05
+  lgbm_n_estimators: 250
+  lgbm_max_depth: 6
+  lgbm_learning_rate: 0.05
+  cat_iterations: 250
+  cat_depth: 6
+  cat_learning_rate: 0.05
+
+stacking:
+  top_k: 3                 # DYNAMIC! Leaderboard se automatically Top-3 best models uthayega
+  cv_folds: 3
+  random_state: 42
+
+evaluation:
+  optimize_threshold: true

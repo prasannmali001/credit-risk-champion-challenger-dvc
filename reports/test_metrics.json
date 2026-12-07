@@ -1,0 +1,13 @@
+{
+  "champion_model": "stacking",
+  "threshold": 0.7,
+  "test_roc_auc": 0.7665,
+  "test_pr_auc": 0.24963,
+  "test_precision": 0.24731,
+  "test_recall": 0.43153,
+  "test_f1": 0.31442,
+  "tn": 37512,
+  "fp": 4891,
+  "fn": 2117,
+  "tp": 1607
+}

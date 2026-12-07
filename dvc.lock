@@ -1,0 +1,292 @@
+schema: '2.0'
+stages:
+  data_ingestion:
+    cmd: python src/data_ingestion.py
+    deps:
+    - path: Data/raw/application_train.csv
+      hash: md5
+      md5: 793a017f41fbac1dc28176b26dbab30e
+      size: 166133370
+    - path: src/data_ingestion.py
+      hash: md5
+      md5: 03fb030c893b7cfec6b34e6a0109bb7a
+      size: 3743
+    params:
+      params.yaml:
+        data_ingestion:
+          raw_path: Data/raw/application_train.csv
+          test_size: 0.3
+          val_ratio_of_temp: 0.5
+          random_state: 42
+    outs:
+    - path: Data/interim/test.csv
+      hash: md5
+      md5: 338569a6f43fbc8fb5ed996004564abb
+      size: 24936920
+    - path: Data/interim/train.csv
+      hash: md5
+      md5: 04d7cd864b0e363f7a49f2f2cb8dfe69
+      size: 116547558
+    - path: Data/interim/val.csv
+      hash: md5
+      md5: 77e14d945a5aad29e0b52f791ef92c86
+      size: 24960808
+  data_validation:
+    cmd: python src/data_validation.py
+    deps:
+    - path: Data/interim/train.csv
+      hash: md5
+      md5: 04d7cd864b0e363f7a49f2f2cb8dfe69
+      size: 116547558
+    - path: src/data_validation.py
+      hash: md5
+      md5: 6f719e62aee0dfe5f8f1199604a54ab2
+      size: 3681
+    params:
+      params.yaml:
+        data_validation:
+          required_columns:
+          - SK_ID_CURR
+          - TARGET
+          - AMT_INCOME_TOTAL
+          - AMT_CREDIT
+          - AMT_ANNUITY
+          - DAYS_BIRTH
+          - DAYS_EMPLOYED
+          max_missing_ratio: 0.75
+    outs:
+    - path: reports/validation_report.json
+      hash: md5
+      md5: d1a6578f210832878cf6665c0f2bb478
+      size: 167
+  feature_engineering:
+    cmd: python src/feature_engineering.py
+    deps:
+    - path: Data/interim/test.csv
+      hash: md5
+      md5: 338569a6f43fbc8fb5ed996004564abb
+      size: 24936920
+    - path: Data/interim/train.csv
+      hash: md5
+      md5: 04d7cd864b0e363f7a49f2f2cb8dfe69
+      size: 116547558
+    - path: Data/interim/val.csv
+      hash: md5
+      md5: 77e14d945a5aad29e0b52f791ef92c86
+      size: 24960808
+    - path: reports/validation_report.json
+      hash: md5
+      md5: d1a6578f210832878cf6665c0f2bb478
+      size: 167
+    - path: src/feature_engineering.py
+      hash: md5
+      md5: 2d228981031f865bdc6f43ed09610998
+      size: 6290
+    params:
+      params.yaml:
+        feature_engineering:
+          numeric_imputer: median
+          categorical_imputer: most_frequent
+    outs:
+    - path: Data/processed/X_test.npy
+      hash: md5
+      md5: f888e7addb09143cf61cb19e2f75821f
+      size: 45942620
+    - path: Data/processed/X_train.npy
+      hash: md5
+      md5: 9d3a3b9560f1a437908a7d0b3a7053d8
+      size: 214396100
+    - path: Data/processed/X_val.npy
+      hash: md5
+      md5: a470d9b25513ec7cd6b3c82869884992
+      size: 45942620
+    - path: Data/processed/y_test.npy
+      hash: md5
+      md5: 8c52f880b4c0ffd2d8f72c7e940fe34e
+      size: 369144
+    - path: Data/processed/y_train.npy
+      hash: md5
+      md5: 86549773619fba4cad3513ba145d1f83
+      size: 1722184
+    - path: Data/processed/y_val.npy
+      hash: md5
+      md5: 5cf9ed7118363720ae0d5b35e99d03f9
+      size: 369144
+    - path: models/preprocessor.joblib
+      hash: md5
+      md5: 189e87742f87ca09e4f4121f8d9ea5ea
+      size: 19633
+  train_challengers:
+    cmd: python src/train_challengers.py
+    deps:
+    - path: Data/processed/X_train.npy
+      hash: md5
+      md5: 9d3a3b9560f1a437908a7d0b3a7053d8
+      size: 214396100
+    - path: Data/processed/X_val.npy
+      hash: md5
+      md5: a470d9b25513ec7cd6b3c82869884992
+      size: 45942620
+    - path: Data/processed/y_train.npy
+      hash: md5
+      md5: 86549773619fba4cad3513ba145d1f83
+      size: 1722184
+    - path: Data/processed/y_val.npy
+      hash: md5
+      md5: 5cf9ed7118363720ae0d5b35e99d03f9
+      size: 369144
+    - path: src/train_challengers.py
+      hash: md5
+      md5: 133578bc76fbb5e9b4e4ce855ff91018
+      size: 5205
+    params:
+      params.yaml:
+        challengers:
+          random_state: 42
+          lr_max_iter: 1000
+          rf_n_estimators: 100
+          rf_max_depth: 12
+          xgb_n_estimators: 250
+          xgb_max_depth: 5
+          xgb_learning_rate: 0.05
+          lgbm_n_estimators: 250
+          lgbm_max_depth: 6
+          lgbm_learning_rate: 0.05
+          cat_iterations: 250
+          cat_depth: 6
+          cat_learning_rate: 0.05
+    outs:
+    - path: models/challengers/catboost.joblib
+      hash: md5
+      md5: 91d90aadaec9539a384cf5143226cd1d
+      size: 299035
+    - path: models/challengers/lightgbm.joblib
+      hash: md5
+      md5: 979c435eef5c1b0ff81d85817bd53743
+      size: 899540
+    - path: models/challengers/logistic_regression.joblib
+      hash: md5
+      md5: b82568a4c71774903b0be3243c2f963a
+      size: 1851
+    - path: models/challengers/random_forest.joblib
+      hash: md5
+      md5: b101ccd3ce528f3e413f1933be6d96d4
+      size: 23590441
+    - path: models/challengers/xgboost.joblib
+      hash: md5
+      md5: 85a1bfe07de888e7c590f9cfc451c55e
+      size: 655113
+    - path: reports/challenger_leaderboard.json
+      hash: md5
+      md5: c78bfb9d0fd6ce7eef0f672609ada0fa
+      size: 815
+  train_stacking:
+    cmd: python src/train_stacking.py
+    deps:
+    - path: Data/processed/X_train.npy
+      hash: md5
+      md5: 9d3a3b9560f1a437908a7d0b3a7053d8
+      size: 214396100
+    - path: Data/processed/X_val.npy
+      hash: md5
+      md5: a470d9b25513ec7cd6b3c82869884992
+      size: 45942620
+    - path: Data/processed/y_train.npy
+      hash: md5
+      md5: 86549773619fba4cad3513ba145d1f83
+      size: 1722184
+    - path: Data/processed/y_val.npy
+      hash: md5
+      md5: 5cf9ed7118363720ae0d5b35e99d03f9
+      size: 369144
+    - path: reports/challenger_leaderboard.json
+      hash: md5
+      md5: c78bfb9d0fd6ce7eef0f672609ada0fa
+      size: 815
+    - path: src/train_stacking.py
+      hash: md5
+      md5: 28d43518ba83c859954ca93ae4a168b7
+      size: 4214
+    params:
+      params.yaml:
+        stacking:
+          top_k: 3
+          cv_folds: 3
+          random_state: 42
+    outs:
+    - path: models/challengers/stacking.joblib
+      hash: md5
+      md5: a027867654cdceca1bbac7829bbacde3
+      size: 1857260
+    - path: reports/stacking_metrics.json
+      hash: md5
+      md5: 352ba6aab18d48cb7d33d0895a0f9f6a
+      size: 217
+  select_champion:
+    cmd: python src/select_champion.py
+    deps:
+    - path: Data/processed/X_val.npy
+      hash: md5
+      md5: a470d9b25513ec7cd6b3c82869884992
+      size: 45942620
+    - path: Data/processed/y_val.npy
+      hash: md5
+      md5: 5cf9ed7118363720ae0d5b35e99d03f9
+      size: 369144
+    - path: models/challengers/stacking.joblib
+      hash: md5
+      md5: a027867654cdceca1bbac7829bbacde3
+      size: 1857260
+    - path: reports/challenger_leaderboard.json
+      hash: md5
+      md5: c78bfb9d0fd6ce7eef0f672609ada0fa
+      size: 815
+    - path: reports/stacking_metrics.json
+      hash: md5
+      md5: 352ba6aab18d48cb7d33d0895a0f9f6a
+      size: 217
+    - path: src/select_champion.py
+      hash: md5
+      md5: 6fd17e1596451ed1eb528003e104bac0
+      size: 3877
+    params:
+      params.yaml:
+        evaluation:
+          optimize_threshold: true
+    outs:
+    - path: models/champion_model.joblib
+      hash: md5
+      md5: a027867654cdceca1bbac7829bbacde3
+      size: 1857260
+    - path: reports/champion_info.json
+      hash: md5
+      md5: 906e71677213398e7a113f938c439f45
+      size: 598
+  evaluate_champion:
+    cmd: python src/evaluate_champion.py
+    deps:
+    - path: Data/processed/X_test.npy
+      hash: md5
+      md5: f888e7addb09143cf61cb19e2f75821f
+      size: 45942620
+    - path: Data/processed/y_test.npy
+      hash: md5
+      md5: 8c52f880b4c0ffd2d8f72c7e940fe34e
+      size: 369144
+    - path: models/champion_model.joblib
+      hash: md5
+      md5: a027867654cdceca1bbac7829bbacde3
+      size: 1857260
+    - path: reports/champion_info.json
+      hash: md5
+      md5: 906e71677213398e7a113f938c439f45
+      size: 598
+    - path: src/evaluate_champion.py
+      hash: md5
+      md5: 2a3d113609d970f2fadbe32debd00e99
+      size: 1703
+    outs:
+    - path: reports/test_metrics.json
+      hash: md5
+      md5: d6c67aa3240085904ee88bea0a9d08ce
+      size: 252
