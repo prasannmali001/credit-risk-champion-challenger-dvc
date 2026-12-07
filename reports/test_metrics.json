@@ -1,13 +1,13 @@
 {
   "champion_model": "stacking",
   "threshold": 0.7,
-  "test_roc_auc": 0.7665,
-  "test_pr_auc": 0.24963,
-  "test_precision": 0.24731,
-  "test_recall": 0.43153,
-  "test_f1": 0.31442,
-  "tn": 37512,
-  "fp": 4891,
-  "fn": 2117,
-  "tp": 1607
+  "test_roc_auc": 0.76771,
+  "test_pr_auc": 0.25074,
+  "test_precision": 0.24725,
+  "test_recall": 0.43421,
+  "test_f1": 0.31508,
+  "tn": 37480,
+  "fp": 4923,
+  "fn": 2107,
+  "tp": 1617
 }

@@ -147,10 +147,10 @@ stages:
           rf_n_estimators: 100
           rf_max_depth: 12
           xgb_n_estimators: 250
-          xgb_max_depth: 5
-          xgb_learning_rate: 0.05
-          lgbm_n_estimators: 250
-          lgbm_max_depth: 6
+          xgb_max_depth: 7
+          xgb_learning_rate: 0.03
+          lgbm_n_estimators: 400
+          lgbm_max_depth: 8
           lgbm_learning_rate: 0.05
           cat_iterations: 250
           cat_depth: 6
@@ -158,12 +158,12 @@ stages:
     outs:
     - path: models/challengers/catboost.joblib
       hash: md5
-      md5: 91d90aadaec9539a384cf5143226cd1d
+      md5: 66ce196bea3375abec238e5f8222fdd3
       size: 299035
     - path: models/challengers/lightgbm.joblib
       hash: md5
-      md5: 979c435eef5c1b0ff81d85817bd53743
-      size: 899540
+      md5: 0ae6fe5331f24335decb4f770f91c710
+      size: 1430436
     - path: models/challengers/logistic_regression.joblib
       hash: md5
       md5: b82568a4c71774903b0be3243c2f963a
@@ -174,12 +174,12 @@ stages:
       size: 23590441
     - path: models/challengers/xgboost.joblib
       hash: md5
-      md5: 85a1bfe07de888e7c590f9cfc451c55e
-      size: 655113
+      md5: 0f3d4fb5869c3e238fbb1092aa83d7c0
+      size: 1838828
     - path: reports/challenger_leaderboard.json
       hash: md5
-      md5: c78bfb9d0fd6ce7eef0f672609ada0fa
-      size: 815
+      md5: d90ffcf7886b5136346db69bfd94b9f0
+      size: 816
   train_stacking:
     cmd: python src/train_stacking.py
     deps:
@@ -201,8 +201,8 @@ stages:
       size: 369144
     - path: reports/challenger_leaderboard.json
       hash: md5
-      md5: c78bfb9d0fd6ce7eef0f672609ada0fa
-      size: 815
+      md5: d90ffcf7886b5136346db69bfd94b9f0
+      size: 816
     - path: src/train_stacking.py
       hash: md5
       md5: 28d43518ba83c859954ca93ae4a168b7
@@ -210,18 +210,18 @@ stages:
     params:
       params.yaml:
         stacking:
-          top_k: 3
+          top_k: 4
           cv_folds: 3
           random_state: 42
     outs:
     - path: models/challengers/stacking.joblib
       hash: md5
-      md5: a027867654cdceca1bbac7829bbacde3
-      size: 1857260
+      md5: 2da0557c2cef5c26a0486ea094530986
+      size: 3573580
     - path: reports/stacking_metrics.json
       hash: md5
-      md5: 352ba6aab18d48cb7d33d0895a0f9f6a
-      size: 217
+      md5: 09c83a9a03ddf90e6c5009b7168d4118
+      size: 245
   select_champion:
     cmd: python src/select_champion.py
     deps:
@@ -235,16 +235,16 @@ stages:
       size: 369144
     - path: models/challengers/stacking.joblib
       hash: md5
-      md5: a027867654cdceca1bbac7829bbacde3
-      size: 1857260
+      md5: 2da0557c2cef5c26a0486ea094530986
+      size: 3573580
     - path: reports/challenger_leaderboard.json
       hash: md5
-      md5: c78bfb9d0fd6ce7eef0f672609ada0fa
-      size: 815
+      md5: d90ffcf7886b5136346db69bfd94b9f0
+      size: 816
     - path: reports/stacking_metrics.json
       hash: md5
-      md5: 352ba6aab18d48cb7d33d0895a0f9f6a
-      size: 217
+      md5: 09c83a9a03ddf90e6c5009b7168d4118
+      size: 245
     - path: src/select_champion.py
       hash: md5
       md5: 6fd17e1596451ed1eb528003e104bac0
@@ -256,12 +256,12 @@ stages:
     outs:
     - path: models/champion_model.joblib
       hash: md5
-      md5: a027867654cdceca1bbac7829bbacde3
-      size: 1857260
+      md5: 2da0557c2cef5c26a0486ea094530986
+      size: 3573580
     - path: reports/champion_info.json
       hash: md5
-      md5: 906e71677213398e7a113f938c439f45
-      size: 598
+      md5: 9fa6f7cd4b20b706cd33e941bcbfdd24
+      size: 599
   evaluate_champion:
     cmd: python src/evaluate_champion.py
     deps:
@@ -275,12 +275,12 @@ stages:
       size: 369144
     - path: models/champion_model.joblib
       hash: md5
-      md5: a027867654cdceca1bbac7829bbacde3
-      size: 1857260
+      md5: 2da0557c2cef5c26a0486ea094530986
+      size: 3573580
     - path: reports/champion_info.json
       hash: md5
-      md5: 906e71677213398e7a113f938c439f45
-      size: 598
+      md5: 9fa6f7cd4b20b706cd33e941bcbfdd24
+      size: 599
     - path: src/evaluate_champion.py
       hash: md5
       md5: 2a3d113609d970f2fadbe32debd00e99
@@ -288,5 +288,5 @@ stages:
     outs:
     - path: reports/test_metrics.json
       hash: md5
-      md5: d6c67aa3240085904ee88bea0a9d08ce
-      size: 252
+      md5: d70a3c95dca5eb1f1f2281cb548a3bcc
+      size: 253

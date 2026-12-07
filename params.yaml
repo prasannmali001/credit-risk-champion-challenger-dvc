@@ -36,25 +36,25 @@
 # Central Configuration for Credit Risk Champion vs. Challenger Pipeline
 
 data_ingestion:
-  raw_path: "Data/raw/application_train.csv"
+  raw_path: Data/raw/application_train.csv
   test_size: 0.30          # 70% Train, 30% Temp (15% Val + 15% Test)
   val_ratio_of_temp: 0.50
   random_state: 42
 
 data_validation:
   required_columns:
-    - "SK_ID_CURR"
-    - "TARGET"
-    - "AMT_INCOME_TOTAL"
-    - "AMT_CREDIT"
-    - "AMT_ANNUITY"
-    - "DAYS_BIRTH"
-    - "DAYS_EMPLOYED"
+  - SK_ID_CURR
+  - TARGET
+  - AMT_INCOME_TOTAL
+  - AMT_CREDIT
+  - AMT_ANNUITY
+  - DAYS_BIRTH
+  - DAYS_EMPLOYED
   max_missing_ratio: 0.75  # Home Credit building columns mein ~70% nulls hain
 
 feature_engineering:
-  numeric_imputer: "median"
-  categorical_imputer: "most_frequent"
+  numeric_imputer: median
+  categorical_imputer: most_frequent
 
 challengers:
   random_state: 42
@@ -62,17 +62,17 @@ challengers:
   rf_n_estimators: 100
   rf_max_depth: 12
   xgb_n_estimators: 250
-  xgb_max_depth: 5
-  xgb_learning_rate: 0.05
-  lgbm_n_estimators: 250
-  lgbm_max_depth: 6
+  xgb_max_depth: 7
+  xgb_learning_rate: 0.03
+  lgbm_n_estimators: 400
+  lgbm_max_depth: 8
   lgbm_learning_rate: 0.05
   cat_iterations: 250
   cat_depth: 6
   cat_learning_rate: 0.05
 
 stacking:
-  top_k: 3                 # DYNAMIC! Leaderboard se automatically Top-3 best models uthayega
+  top_k: 4                 # DYNAMIC! Leaderboard se automatically Top-3 best models uthayega
   cv_folds: 3
   random_state: 42
 
